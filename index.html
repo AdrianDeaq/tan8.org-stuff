@@ -89,6 +89,8 @@
             color: #f8fafc;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             text-align: left;
+            cursor: pointer;
+            width: 100%;
         }
 
         .link-card:hover {
@@ -96,6 +98,16 @@
             background: rgba(255, 255, 255, 0.16);
             border-color: #60a5fa;
             box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.35);
+        }
+
+        .donate-card {
+            background: rgba(59, 130, 246, 0.18);
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        .donate-card:hover {
+            background: rgba(59, 130, 246, 0.28);
+            border-color: #93c5fd;
         }
 
         .link-info {
@@ -125,6 +137,106 @@
             color: #60a5fa;
         }
 
+        /* Donate Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 28px 24px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 22px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #f8fafc;
+        }
+
+        .modal-box h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .modal-box p {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .qr-wrapper {
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .qr-wrapper img {
+            width: 220px;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .bank-info {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #2563eb;
+        }
+
         footer {
             margin-top: 24px;
             font-size: 12px;
@@ -143,6 +255,15 @@
         <p class="subtitle">Chọn dự án bên dưới để bắt đầu trải nghiệm</p>
 
         <div class="links-wrapper">
+            <!-- Donate Button (Đầu danh sách) -->
+            <button type="button" class="link-card donate-card" onclick="openDonate()">
+                <div class="link-info">
+                    <span class="link-title">Donate ủng hộ plssss</span>
+                    <span class="link-desc">Quét mã VietQR (BIDV)</span>
+                </div>
+                <span class="arrow">→</span>
+            </button>
+
             <!-- Link 1 -->
             <a href="https://tan-gioi-dau-truong.onrender.com/" target="_blank" rel="noopener noreferrer" class="link-card">
                 <div class="link-info">
@@ -172,9 +293,52 @@
         </div>
     </div>
 
+    <!-- Donate QR Modal -->
+    <div class="modal-overlay" id="donateModal" onclick="closeDonateOnOutside(event)">
+        <div class="modal-box">
+            <button type="button" class="modal-close" onclick="closeDonate()" aria-label="Đóng">&times;</button>
+            <h2>Donate ủng hộ</h2>
+            <p>Quét mã QR bằng ứng dụng ngân hàng</p>
+            <div class="qr-wrapper">
+                <img src="https://img.vietqr.io/image/BIDV-8842473888-compact2.png?addInfo=Donate&accountName=NGUYEN%20MINH%20DUC" alt="VietQR Donate BIDV">
+            </div>
+            <div class="bank-info">
+                <strong>BIDV:</strong> 8842473888<br>
+                <strong>Chủ TK:</strong> NGUYEN MINH DUC<br>
+                <strong>Nội dung:</strong> Donate
+            </div>
+            <button type="button" class="copy-btn" id="copyBtn" onclick="copyBankAccount()">Sao chép số tài khoản</button>
+        </div>
+    </div>
+
     <footer>
         &copy; 2026 Tân
     </footer>
+
+    <script>
+        function openDonate() {
+            document.getElementById('donateModal').classList.add('active');
+        }
+
+        function closeDonate() {
+            document.getElementById('donateModal').classList.remove('active');
+        }
+
+        function closeDonateOnOutside(event) {
+            if (event.target.id === 'donateModal') {
+                closeDonate();
+            }
+        }
+
+        function copyBankAccount() {
+            navigator.clipboard.writeText('8842473888');
+            const btn = document.getElementById('copyBtn');
+            btn.textContent = 'Đã sao chép STK!';
+            setTimeout(() => {
+                btn.textContent = 'Sao chép số tài khoản';
+            }, 2000);
+        }
+    </script>
 
 </body>
 </html>
